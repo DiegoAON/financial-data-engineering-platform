@@ -1,39 +1,46 @@
 import random
 import time
 
-# Generación de datos originales
+import pyarrow.parquet as pq
+
+from config import (
+    ORIGINAL_PATH,
+    DIRTY_PATH,
+    CLEAN_PARQUET_PATH,
+    REJECTED_PATH,
+    REPORT_PATH,
+)
+
+# Raw: datos originales
 from data_generation.generate_transactions import (
     TOTAL_TRANSACTIONS,
-    OUTPUT_PATH as ORIGINAL_PATH,
     generate_dataset,
     save_to_csv,
 )
 
-# Generación de datos sucios
+# Raw: datos con errores
 from data_generation.create_dirty_dataset import (
-    OUTPUT_PATH as DIRTY_PATH,
     load_transactions as load_original,
     introduce_errors,
     save_transactions,
 )
 
-# Limpieza
+# Clean: validación y limpieza
 from cleaning.clean_transactions import (
-    CLEAN_PATH,
-    REJECTED_PATH,
     load_transactions as load_dirty,
     clean_transactions,
     save_csv,
 )
 
-# Reporte de calidad
+# Clean: almacenamiento y reporte
+from storage.parquet_writer import save_parquet
 from quality.data_quality_report import (
-    REPORT_PATH,
     build_report,
+    load_transactions as load_rejected,
 )
 
 SEED = 42
-TOTAL_STEPS = 4
+TOTAL_STEPS = 5
 
 
 def run_step(number, name, func, *args):
@@ -72,14 +79,23 @@ def step_clean():
     clean_rows, rejected_rows = clean_transactions(dirty_rows)
 
     fieldnames = list(dirty_rows[0].keys())
-    save_csv(clean_rows, CLEAN_PATH, fieldnames)
     save_csv(rejected_rows, REJECTED_PATH, fieldnames + ["errors"])
 
     print(f"Limpias: {len(clean_rows)} | Rechazadas: {len(rejected_rows)}")
-    return clean_rows, rejected_rows
+    print(f"Rechazadas guardadas en {REJECTED_PATH}")
+    return clean_rows
 
 
-def step_report(clean_rows, rejected_rows):
+def step_parquet(clean_rows):
+    save_parquet(clean_rows, CLEAN_PARQUET_PATH)
+    print(f"{len(clean_rows)} filas guardadas en {CLEAN_PARQUET_PATH}")
+
+
+def step_report():
+    # El reporte lee los archivos que realmente se guardaron
+    clean_rows = pq.read_table(CLEAN_PARQUET_PATH).to_pylist()
+    rejected_rows = load_rejected(REJECTED_PATH)
+
     report = build_report(clean_rows, rejected_rows)
     print(report)
 
@@ -96,10 +112,11 @@ def main():
     print("PIPELINE DE TRANSACCIONES FINANCIERAS")
     print("=" * 50)
 
-    run_step(1, "Generar transacciones", step_generate)
-    run_step(2, "Introducir errores (dataset sucio)", step_dirty)
-    clean_rows, rejected_rows = run_step(3, "Validar y limpiar", step_clean)
-    run_step(4, "Reporte de calidad de datos", step_report, clean_rows, rejected_rows)
+    run_step(1, "Raw: generar transacciones", step_generate)
+    run_step(2, "Raw: introducir errores (dataset sucio)", step_dirty)
+    clean_rows = run_step(3, "Clean: validar y limpiar", step_clean)
+    run_step(4, "Clean: guardar datos limpios en Parquet", step_parquet, clean_rows)
+    run_step(5, "Clean: reporte de calidad de datos", step_report)
 
     print("\n" + "=" * 50)
     print(f"Pipeline completado en {time.time() - started:.1f} s")

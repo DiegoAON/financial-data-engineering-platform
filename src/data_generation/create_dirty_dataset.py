@@ -1,11 +1,7 @@
 import csv
 import random
 import copy
-from pathlib import Path
-
-BASE_DIR = Path(__file__).resolve().parents[2]
-INPUT_PATH = BASE_DIR / "data" / "raw" / "transactions.csv"
-OUTPUT_PATH = BASE_DIR / "data" / "raw" / "transactions_dirty.csv"
+from config import ORIGINAL_PATH, DIRTY_PATH
 
 def load_transactions(path):
     with open(path, "r", newline="", encoding="UTF-8") as file:
@@ -96,9 +92,9 @@ def save_transactions(rows, path):
 if __name__ == "__main__":
     random.seed(42)
 
-    rows = load_transactions(INPUT_PATH)
+    rows = load_transactions(ORIGINAL_PATH)
     dirty_rows = introduce_errors(rows)
-    save_transactions(dirty_rows, OUTPUT_PATH)
+    save_transactions(dirty_rows, DIRTY_PATH)
 
     print("Registros originales:", len(rows))
     print("Registros modificados:", len(dirty_rows))

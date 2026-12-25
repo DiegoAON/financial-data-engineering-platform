@@ -1,0 +1,17 @@
+# Entorno virtual y caché de Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor
+.vscode/
+
+# Datos generados por el pipeline (se regeneran con: python src/pipeline.py)
+data/raw/
+data/clean/
+
+# Credenciales (para cuando llegue AWS)
+.env
+*.pem

@@ -1,12 +1,9 @@
 import csv
 from collections import Counter
-from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parents[2]
+import pyarrow.parquet as pq
 
-CLEAN_PATH = BASE_DIR / "data" / "processed" / "transactions_clean.csv"
-REJECTED_PATH = BASE_DIR / "data" / "processed" / "transactions_rejected.csv"
-REPORT_PATH = BASE_DIR / "data" / "processed" / "data_quality_report.txt"
+from config import CLEAN_PARQUET_PATH, REJECTED_PATH, REPORT_PATH
 
 # Umbrales de aceptación (%) para el estado general. Es una decisión de negocio.
 QUALITY_LEVELS = [
@@ -84,7 +81,7 @@ def build_report(clean_rows, rejected_rows):
 
 
 if __name__ == "__main__":
-    clean_rows = load_transactions(CLEAN_PATH)
+    clean_rows = pq.read_table(CLEAN_PARQUET_PATH).to_pylist()
     rejected_rows = load_transactions(REJECTED_PATH)
 
     report = build_report(clean_rows, rejected_rows)

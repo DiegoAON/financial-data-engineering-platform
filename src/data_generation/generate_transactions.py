@@ -9,8 +9,6 @@ random.seed(42)
 # Cantidad de registros
 TOTAL_TRANSACTIONS = 1000
 
-# Ruta de salida: <raíz del proyecto>/data/raw/transactions.csv
-OUTPUT_PATH = Path(__file__).resolve().parents[2] / "data" / "raw" / "transactions.csv"
 
 # Columnas del dataset
 FIELDS = [
@@ -108,6 +106,7 @@ def save_to_csv(rows, path):
 
 
 if __name__ == "__main__":
+    from config import ORIGINAL_PATH
     transactions = generate_dataset(TOTAL_TRANSACTIONS)
-    save_to_csv(transactions, OUTPUT_PATH)
-    print(f"{len(transactions)} transacciones guardadas en {OUTPUT_PATH}")
+    save_to_csv(transactions, ORIGINAL_PATH)
+    print(f"{len(transactions)} transacciones guardadas en {ORIGINAL_PATH}")

@@ -3,12 +3,6 @@ import math
 from pathlib import Path
 from datetime import datetime
 
-BASE_DIR = Path(__file__).resolve().parents[2]
-
-INPUT_PATH = BASE_DIR / "data" / "raw" / "transactions_dirty.csv"
-CLEAN_PATH = BASE_DIR / "data" / "processed" / "transactions_clean.csv"
-REJECTED_PATH = BASE_DIR / "data" / "processed" / "transactions_rejected.csv"
-
 
 def load_transactions(path):
     with open(path, "r", newline="", encoding="utf-8") as file:
@@ -191,19 +185,14 @@ def convert_types(transaction):
     return converted
 
 if __name__ == "__main__":
-    rows = load_transactions(INPUT_PATH)
+    from config import DIRTY_PATH, REJECTED_PATH
+    rows = load_transactions(DIRTY_PATH)
     clean_rows, rejected_rows = clean_transactions(rows)
 
     fieldnames = list(rows[0].keys())
-    save_csv(clean_rows, CLEAN_PATH, fieldnames)
     save_csv(rejected_rows, REJECTED_PATH, fieldnames + ["errors"])
 
     print("Total:", len(rows))
     print("Limpias:", len(clean_rows))
     print("Rechazadas:", len(rejected_rows))
-    print("Limpias guardadas en:", CLEAN_PATH)
     print("Rechazadas guardadas en:", REJECTED_PATH)
-    for value in ["2026-05-06", "2026-13-45", "2026-02-30", "06/05/2026", "2026-5-6", ""]:
-        print(repr(value), "->", parse_date({"transaction_date": value}))
-
-    print(type(clean_rows[0]["amount"]), type(clean_rows[0]["transaction_date"]))
