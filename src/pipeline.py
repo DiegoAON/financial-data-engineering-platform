@@ -39,8 +39,11 @@ from quality.data_quality_report import (
     load_transactions as load_rejected,
 )
 
+# Analytics: tablas agregadas
+from analytics.build_summaries import build_and_save_analytics
+
 SEED = 42
-TOTAL_STEPS = 5
+TOTAL_STEPS = 6
 
 
 def run_step(number, name, func, *args):
@@ -105,6 +108,15 @@ def step_report():
     print(f"\nReporte guardado en {REPORT_PATH}")
 
 
+def step_analytics():
+    # Analytics se construye a partir de los datos limpios guardados en disco
+    clean_rows = pq.read_table(CLEAN_PARQUET_PATH).to_pylist()
+    results = build_and_save_analytics(clean_rows)
+
+    for table_name, row_count in results.items():
+        print(f"{table_name}: {row_count} filas")
+
+
 def main():
     started = time.time()
 
@@ -117,6 +129,7 @@ def main():
     clean_rows = run_step(3, "Clean: validar y limpiar", step_clean)
     run_step(4, "Clean: guardar datos limpios en Parquet", step_parquet, clean_rows)
     run_step(5, "Clean: reporte de calidad de datos", step_report)
+    run_step(6, "Analytics: tablas agregadas", step_analytics)
 
     print("\n" + "=" * 50)
     print(f"Pipeline completado en {time.time() - started:.1f} s")

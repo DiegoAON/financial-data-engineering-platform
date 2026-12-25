@@ -15,3 +15,6 @@ data/clean/
 # Credenciales (para cuando llegue AWS)
 .env
 *.pem
+
+data/analytics/*
+!data/analytics/.gitkeep

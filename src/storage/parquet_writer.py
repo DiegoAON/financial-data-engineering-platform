@@ -18,8 +18,8 @@ SCHEMA = pa.schema([
 ])
 
 
-def save_parquet(rows, path):
-    """Guarda filas ya convertidas (fecha como date, montos como float) en Parquet."""
+def save_parquet(rows, path, schema=SCHEMA):
+    """Guarda filas ya convertidas en Parquet con un esquema explícito."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    table = pa.Table.from_pylist(rows, schema=SCHEMA)
+    table = pa.Table.from_pylist(rows, schema=schema)
     pq.write_table(table, path)
